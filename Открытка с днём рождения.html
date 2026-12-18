@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Открытка с днём рождения</title>
+<meta name="claude:search" content="Поздравительная открытка с днём рождения в виде колоды карточек в тёмном режиме. Вводишь имя и возраст, выбираешь цвет сверху и смахиваешь матовые карточки свайпом: пожелания счастья, здоровья, любви и личное признание на последней. Закруглённые формы в стиле Material 3 Expressive. Лёгкая, без анимированного фона.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+  --bg:#1a0f16; --card:#2d1a26; --accent:#ffb0d8; --on-accent:#4a0a31;
+  --text:#fbe9f4; --muted:#cfaec3;
+  --edge:rgba(255,255,255,.09); --field:rgba(255,255,255,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark}
+}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-pal="pink"]{--bg:#1a0f16;--card:#2d1a26;--accent:#ffb0d8;--on-accent:#4a0a31;--text:#fbe9f4;--muted:#cfaec3}
+:root[data-pal="lilac"]{--bg:#130f1f;--card:#241c3a;--accent:#c9b6ff;--on-accent:#2b1b6b;--text:#efe9ff;--muted:#b8aedb}
+:root[data-pal="mint"]{--bg:#0d1a16;--card:#17302a;--accent:#8fe0c4;--on-accent:#00382b;--text:#e3f7ef;--muted:#a3c7ba}
+:root[data-pal="peach"]{--bg:#1c120c;--card:#33221a;--accent:#ffb88e;--on-accent:#4a2000;--text:#fdeee3;--muted:#d4b8a6}
+:root[data-pal="sky"]{--bg:#0c1520;--card:#172a40;--accent:#9fcaff;--on-accent:#00315a;--text:#e6f1ff;--muted:#a5bad3}
+
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);transition:background-color .3s;
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2{font-family:"Unbounded","Manrope",sans-serif;margin:0;line-height:1.15;letter-spacing:-.01em}
+.hidden{display:none !important}
+
+.colors{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:70;
+  display:flex;justify-content:center;gap:14px;padding:14px 16px}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid var(--bg);cursor:pointer;padding:0;
+  background:var(--s);box-shadow:0 0 0 2px transparent;transition:transform .2s,border-radius .25s,box-shadow .2s}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--text);border-radius:12px;transform:scale(1.1)}
+.sw:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+
+canvas#confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%;height:100%}
+main{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;padding:70px 14px 14px}
+
+.panel{width:100%;max-width:480px;background:var(--card);border:1px solid var(--edge);
+  border-radius:40px 40px 40px 14px;box-shadow:0 24px 40px -24px rgba(0,0,0,.7);padding:30px 24px 26px}
+.panel h1{font-size:clamp(23px,6.2vw,30px);font-weight:700}
+.sub{color:var(--muted);margin:10px 0 22px;line-height:1.5;font-size:15.5px}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px 18px}
+.field input{width:100%;font:inherit;font-size:17px;font-weight:500;color:var(--text);
+  background:var(--field);border:2px solid transparent;border-radius:22px;padding:15px 18px;outline:none;
+  transition:border-color .2s,border-radius .25s}
+.field input::placeholder{color:var(--muted);opacity:.7}
+.field input:focus{border-color:var(--accent);border-radius:30px}
+.field input.err{border-color:#ff6b6f}
+.btn{width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;
+  background:var(--accent);color:var(--on-accent);border:0;border-radius:28px;padding:17px 22px;
+  transition:transform .15s,border-radius .25s}
+.btn:hover{border-radius:18px}.btn:active{transform:scale(.97)}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+
+#deck{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.stack{position:relative;width:min(92vw,410px);height:min(74dvh,600px);min-height:400px;touch-action:none}
+.card{
+  position:absolute;inset:0;border-radius:46px 46px 46px 16px;
+  background:var(--card);border:1px solid var(--edge);
+  box-shadow:0 22px 34px -20px rgba(0,0,0,.75);
+  padding:30px 28px;display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .4s cubic-bezier(.2,1.1,.3,1),opacity .3s;
+  user-select:none;-webkit-user-select:none;cursor:grab;
+}
+.card.drag{transition:none;cursor:grabbing}
+.card:nth-child(even){border-radius:46px 16px 46px 46px}
+.emoji{font-size:92px;line-height:1;width:140px;height:140px;display:grid;place-items:center;
+  border-radius:58% 42% 55% 45%/48% 58% 42% 52%;background:var(--field)}
+.card:nth-child(even) .emoji{border-radius:42% 58% 45% 55%/58% 44% 56% 42%}
+.card h2{font-size:clamp(26px,7.4vw,34px);font-weight:700;margin-bottom:12px;overflow-wrap:anywhere}
+.card p{margin:0;font-size:18px;line-height:1.55;font-weight:500;color:var(--text)}
+.badge{display:inline-block;background:var(--accent);color:var(--on-accent);font-family:"Unbounded",sans-serif;
+  font-weight:700;font-size:15px;padding:9px 16px;border-radius:18px 18px 18px 6px;margin-bottom:14px}
+.card.final{border:2px solid var(--accent)}
+.card.final h2{color:var(--accent)}
+.hint{min-height:24px;color:var(--muted);font-weight:700;font-size:14px;text-align:center}
+.link{background:none;border:0;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;padding:6px 14px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){.card{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="colors" role="group" aria-label="Цвет">
+  <button class="sw" type="button" data-pal="pink" aria-label="Розовый" style="--s:#ffb0d8"></button>
+  <button class="sw" type="button" data-pal="lilac" aria-label="Сиреневый" style="--s:#c9b6ff"></button>
+  <button class="sw" type="button" data-pal="mint" aria-label="Мятный" style="--s:#8fe0c4"></button>
+  <button class="sw" type="button" data-pal="peach" aria-label="Персиковый" style="--s:#ffb88e"></button>
+  <button class="sw" type="button" data-pal="sky" aria-label="Голубой" style="--s:#9fcaff"></button>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main>
+  <section class="panel" id="form">
+    <div style="font-size:44px;line-height:1;margin-bottom:10px" aria-hidden="true">🎂</div>
+    <h1>Открытка для особенного человека</h1>
+    <p class="sub">Выбери цвет сверху, впиши имя и возраст. Потом смахивай карточки.</p>
+    <label class="field"><span>Имя</span>
+      <input id="name" type="text" maxlength="40" placeholder="Например, Аня" autocomplete="off">
+    </label>
+    <label class="field"><span>Возраст</span>
+      <input id="age" type="number" inputmode="numeric" min="1" max="120" placeholder="Например, 25">
+    </label>
+    <button class="btn" id="go" type="button">Раздать карточки</button>
+  </section>
+
+  <section id="deck" class="hidden">
+    <div class="stack" id="stack"></div>
+    <div class="hint" id="hint">Смахни карточку в сторону</div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement, sws=document.querySelectorAll('.sw');
+  function setPal(p){
+    root.setAttribute('data-pal',p);
+    sws.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.pal===p?'true':'false');});
+  }
+  setPal('pink');
+  sws.forEach(function(b){b.addEventListener('click',function(){setPal(b.dataset.pal);});});
+
+  var form=document.getElementById('form'), deck=document.getElementById('deck'),
+      stack=document.getElementById('stack'), hint=document.getElementById('hint'),
+      nameEl=document.getElementById('name'), ageEl=document.getElementById('age');
+  var cards=[], fly=[], i=0, last=0;
+
+  function plural(n){var a=n%100,b=a%10;if(a>10&&a<20)return'лет';if(b>1&&b<5)return'года';if(b===1)return'год';return'лет';}
+
+  function content(name,age){
+    return [
+      {e:'🎂',badge:'Тебе '+age+' '+plural(age),t:'С днём рождения, '+name+'!',p:'Здесь для тебя несколько карточек. Смахивай их по одной.'},
+      {e:'☀️',t:'Счастья',p:'Пусть оно будет не по праздникам, а каждый день: в мелочах, в людях и в простых утрах.'},
+      {e:'🍀',t:'Здоровья',p:'Крепкого здоровья и сил на всё, что задумала. Чтобы энергии хватало и на себя тоже.'},
+      {e:'💖',t:'Любви',p:'Тепла, нежности и людей рядом, с которыми можно быть собой.'},
+      {e:'✨',t:'Исполнения желаний',p:'Пусть сбывается то, о чём думаешь вечерами, и даже то, что боишься загадывать.'},
+      {e:'🚀',t:'Успехов',p:'Лёгких побед, смелых идей и поводов собой гордиться.'},
+      {e:'💌',final:true,t:'С днём рождения!',p:'Ты пиздатая, я очень тебя ценю. Ценю каждую секунду с тобой и каждую твою заботу.'}
+    ];
+  }
+
+  function build(){
+    var name=nameEl.value.trim(), age=parseInt(ageEl.value,10), bad=!(age>0&&age<=120);
+    nameEl.classList.toggle('err',!name); ageEl.classList.toggle('err',bad);
+    if(!name||bad) return;
+    var data=content(name,age);
+    stack.textContent=''; cards=[]; fly=[]; i=0; last=data.length-1;
+    data.forEach(function(c,k){
+      var el=document.createElement('div');
+      el.className='card'+(c.final?' final':'');
+      var top=document.createElement('div');
+      var em=document.createElement('div'); em.className='emoji'; em.textContent=c.e; top.appendChild(em);
+      var bottom=document.createElement('div');
+      if(c.badge){var b=document.createElement('span'); b.className='badge'; b.textContent=c.badge; bottom.appendChild(b);}
+      var h=document.createElement('h2'); h.textContent=c.t; bottom.appendChild(h);
+      var p=document.createElement('p'); p.textContent=c.p; bottom.appendChild(p);
+      el.appendChild(top); el.appendChild(bottom);
+      stack.appendChild(el); cards.push(el); fly.push(1);
+      bindDrag(el,k);
+    });
+    form.classList.add('hidden'); deck.classList.remove('hidden');
+    layout(); burst();
+  }
+
+  function layout(){
+    cards.forEach(function(el,k){
+      var d=k-i;
+      el.style.pointerEvents=d===0?'auto':'none';
+      if(d<0){
+        el.style.transform='translateX('+(fly[k]*130)+'vw) rotate('+(fly[k]*28)+'deg)';
+        el.style.opacity=0; el.style.zIndex=200+k;
+      }else if(d<=2){
+        el.style.transform=d===0?'none':'translateY('+(d*16)+'px) scale('+(1-d*.06)+')';
+        el.style.opacity=1; el.style.zIndex=100-d;
+      }else{
+        el.style.transform='translateY(48px) scale(.82)'; el.style.opacity=0; el.style.zIndex=1;
+      }
+    });
+    hint.textContent='';
+    if(i===0) hint.textContent='Смахни карточку в сторону';
+    if(i===last){
+      var b=document.createElement('button'); b.className='link'; b.type='button'; b.textContent='Собрать новую открытку';
+      b.addEventListener('click',function(){deck.classList.add('hidden');form.classList.remove('hidden');nameEl.focus();});
+      hint.appendChild(b);
+    }
+  }
+
+  function step(dir){
+    if(dir>0&&i<last){ fly[i]=Math.random()<.5?-1:1; i++; layout(); if(i===last) setTimeout(burst,350); }
+    else if(dir<0&&i>0){ i--; layout(); }
+  }
+
+  function bindDrag(el,k){
+    var sx=0,sy=0,t0=0,dx=0,dy=0,drag=false;
+    el.addEventListener('pointerdown',function(e){
+      if(k!==i) return;
+      drag=true; sx=e.clientX; sy=e.clientY; t0=Date.now(); dx=0; dy=0;
+      el.classList.add('drag'); try{el.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    el.addEventListener('pointermove',function(e){
+      if(!drag) return;
+      dx=e.clientX-sx; dy=e.clientY-sy;
+      el.style.transform='translate('+dx+'px,'+(dy*.35)+'px) rotate('+(dx/18)+'deg)';
+    });
+    function end(){
+      if(!drag) return; drag=false; el.classList.remove('drag');
+      var v=Math.abs(dx)/Math.max(1,Date.now()-t0);
+      var side=Math.abs(dx)>90||(v>.5&&Math.abs(dx)>30);
+      if(side&&Math.abs(dx)>=Math.abs(dy)&&i<last){ fly[i]=dx<0?-1:1; i++; layout(); if(i===last) setTimeout(burst,350); }
+      else if(dy>110&&dy>Math.abs(dx)*1.5&&i>0){ i--; layout(); }
+      else layout();
+    }
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',end);
+  }
+
+  document.getElementById('go').addEventListener('click',build);
+  [nameEl,ageEl].forEach(function(el){
+    el.addEventListener('keydown',function(e){if(e.key==='Enter')build();});
+    el.addEventListener('input',function(){el.classList.remove('err');});
+  });
+  document.addEventListener('keydown',function(e){
+    if(deck.classList.contains('hidden')) return;
+    if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+  });
+
+  var cv=document.getElementById('confetti'), cx=cv.getContext('2d'), parts=[], raf=null;
+  var DPR=Math.min(devicePixelRatio||1,2);
+  function size(){cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;}
+  size(); addEventListener('resize',size);
+  var colors=['#ff6fa8','#ffb74d','#7c6bff','#3fd0b6','#ffd84d','#ff8a65'];
+  function burst(){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    for(var n=0;n<70;n++){
+      var side=n%2?1:-1;
+      parts.push({x:side>0?cv.width*.1:cv.width*.9,y:cv.height*.85,
+        vx:(Math.random()*9+4)*(-side)*DPR*.9,vy:-(Math.random()*16+10)*DPR*.9,
+        w:(Math.random()*8+5)*DPR,h:(Math.random()*5+3)*DPR,r:Math.random()*6,vr:(Math.random()-.5)*.4,
+        c:colors[Math.floor(Math.random()*colors.length)],life:0});
+    }
+    if(!raf) raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(function(p){return p.life<200&&p.y<cv.height+40;});
+    parts.forEach(function(p){
+      p.life++;p.vy+=.38*DPR;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);
+      cx.globalAlpha=Math.max(0,1-p.life/200);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    });
+    if(parts.length) raf=requestAnimationFrame(tick); else {raf=null;cx.clearRect(0,0,cv.width,cv.height);}
+  }
+})();
+</script>
+</body>
+</html>
